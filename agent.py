@@ -37,12 +37,14 @@ PROVIDER_LABELS = {
     "openai": "OpenAI-compatible API",
     "anthropic": "Anthropic API",
     "ollama": "Ollama (локально)",
+    "session": "Активная сессия ассистента",
 }
 DEFAULT_MODELS = {
     "gemini": "gemini-3.5-flash",
     "openai": "gpt-4o-mini",
     "anthropic": "claude-3-5-haiku-latest",
     "ollama": "llama3.1",
+    "session": "OpenCode (текущий чат)",
 }
 DEFAULT_BASE_URLS = {
     "openai": "https://api.openai.com/v1",
@@ -315,7 +317,9 @@ def build_providers() -> list[Provider]:
             continue
         prefix = name.upper()
         api_key = os.environ.get(f"{prefix}_API_KEY", "").strip()
-        if name != "ollama" and (not api_key or api_key.startswith("your_")):
+        if name not in ("ollama", "session") and (
+            not api_key or api_key.startswith("your_")
+        ):
             continue
         if name == "ollama" and not explicit:
             if not os.environ.get("OLLAMA_MODEL") and not os.environ.get("OLLAMA_BASE_URL"):
@@ -439,8 +443,70 @@ def extract_text(provider: Provider, data: dict) -> str:
     return "[]"
 
 
+def session_timeout() -> int:
+    try:
+        return max(1, int(os.environ.get("SESSION_TIMEOUT", "900")))
+    except ValueError:
+        return 900
+
+
+def session_next_id(directory: Path) -> int:
+    numbers: list[int] = []
+    for path in directory.glob("[0-9][0-9][0-9].request.json"):
+        match = re.match(r"^(\d+)\.request\.json$", path.name)
+        if match:
+            numbers.append(int(match.group(1)))
+    return max(numbers, default=0) + 1
+
+
+def write_json_atomic(path: Path, data: object) -> None:
+    part = path.with_suffix(".part")
+    part.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(part, path)
+
+
+def session_predict(provider: Provider, prompt: str) -> str:
+    """Обмен файлами с ассистентом, у которого есть доступ к рабочей папке."""
+    directory = Path(provider.base_url)
+    directory.mkdir(parents=True, exist_ok=True)
+    number = session_next_id(directory)
+    request = directory / f"{number:03d}.request.json"
+    answer = directory / f"{number:03d}.answer.json"
+    write_json_atomic(
+        request, {"id": number, "instruction": prompt, "model": provider.model}
+    )
+    print(f"  session: жду {answer.name} ...", file=sys.stderr, flush=True)
+    deadline = time.monotonic() + session_timeout()
+    while not answer.exists():
+        if time.monotonic() >= deadline:
+            raise RuntimeError(
+                f"Ассистент не записал {answer.name} за {session_timeout()} с"
+            )
+        time.sleep(0.5)
+    deadline = time.monotonic() + session_timeout()
+    while True:
+        try:
+            data = json.loads(answer.read_text(encoding="utf-8", errors="replace"))
+            break
+        except json.JSONDecodeError:
+            if time.monotonic() >= deadline:
+                raise RuntimeError(f"Некорректный JSON в {answer.name}")
+            time.sleep(0.3)
+    if isinstance(data, dict):
+        if str(data.get("id", number)) != str(number):
+            raise RuntimeError(f"В {answer.name} неверный id")
+        value = data.get("answer", data)
+    else:
+        value = data
+    if isinstance(value, str):
+        return value
+    return json.dumps(value, ensure_ascii=False)
+
+
 def ask_provider(provider: Provider, prompt: str) -> str:
     """Один запрос к одному провайдеру; число повторов задаётся в LLM_RETRIES."""
+    if provider.name == "session":
+        return session_predict(provider, prompt)
     common = [{"role": "user", "content": prompt}]
     if provider.name == "gemini":
         base = os.environ.get("GEMINI_BASE_URL", GEMINI_BASE_URL).rstrip("/")
@@ -530,7 +596,7 @@ def ask_llm(prompt: str, providers: list[Provider]) -> str:
     errors: list[str] = []
     for provider in providers:
         try:
-            delay = request_delay()
+            delay = request_delay() if provider.name != "session" else 0
             if delay:
                 time.sleep(delay)
             text = ask_provider(provider, prompt)
@@ -1101,6 +1167,7 @@ def render_report(
     model: str,
     version: str,
     provider_label: str = "Google Gemini API",
+    input_hash: str = "",
 ) -> str:
     title_match = re.search(r"^#\s+(.+)$", text, re.MULTILINE)
     title = title_match.group(1).strip() if title_match else input_path.stem
@@ -1122,6 +1189,8 @@ def render_report(
     add(f"- Модель: {model}")
     add(f"- Версия агента: {version}")
     add(f"- Входной файл: {input_path}")
+    if input_hash:
+        add(f"- SHA-256 входного файла: `{input_hash}`")
     add("")
 
     add("## 2. Как агент нарезал требования")
@@ -1148,7 +1217,7 @@ def render_report(
         add("")
         add(f"**Раздел:** {block.section}")
         add("")
-        add(f"**Цитата:** {short(block.text, 220)}")
+        add(f"**Цитата ({block.id}, строка {block.line}):** {short(block.text, 220)}")
         add("")
         if not items:
             add("Нарушений не выявлено.")
@@ -1172,7 +1241,8 @@ def render_report(
     for finding in global_findings:
         add(
             f"- **{finding['id']}** [{', '.join(finding['criteria']) or '—'}] "
-            f"**{finding['severity']}** ({finding['section']}, цитата: "
+            f"**{finding['severity']}** ({finding['section']}, "
+            f"строка {finding['line']}, цитата: "
             f"«{short(finding['quote'], 160)}»): {finding['problem']}"
         )
         add(f"  - **Правка:** {finding['fix']}")
@@ -1225,6 +1295,26 @@ def render_report(
     else:
         add("**Документ готов к использованию:** критичных и существенных дефектов не выявлено.")
     add("")
+    clean_blocks = [
+        f"{block.id} ({block.doc_id or block.section})"
+        for block in requirements
+        if not any(f["severity"] == "blocker" for f in per_block.get(block.id, []))
+    ]
+    if clean_blocks:
+        shown = ", ".join(clean_blocks[:6])
+        if len(clean_blocks) > 6:
+            shown += " и др."
+        add(
+            f"**Что можно начинать уже сейчас:** уточнять детали по формулировкам "
+            f"без блокирующих замечаний — {shown}; реализацию — после снятия "
+            "всех блокирующих дефектов."
+        )
+    else:
+        add(
+            "**Что можно начинать уже сейчас:** формулировок без блокирующих "
+            "замечаний не выделено — сначала нужно снять критичные расхождения."
+        )
+    add("")
     add("Что можно уточнить в первую очередь:")
     add("")
     priorities: list[str] = []
@@ -1265,10 +1355,31 @@ def main() -> int:
         default=Path("review-checklist.md"),
         help="Путь к чек-листу критериев (по умолчанию review-checklist.md)",
     )
+    parser.add_argument(
+        "--session",
+        type=Path,
+        default=None,
+        help="Папка обмена с активным ассистентом: NNN.request.json → NNN.answer.json",
+    )
     args = parser.parse_args()
 
     load_env(Path(".env"))
-    providers = build_providers()
+    if args.session:
+        session_dir = args.session.resolve()
+        session_model = (
+            os.environ.get("SESSION_MODEL", "").strip() or DEFAULT_MODELS["session"]
+        )
+        providers = [
+            Provider(
+                "session",
+                PROVIDER_LABELS["session"],
+                session_model,
+                base_url=str(session_dir),
+            )
+        ]
+        print(f"Сессия ассистента: {session_dir}", file=sys.stderr, flush=True)
+    else:
+        providers = build_providers()
     if not providers:
         print(
             "LLM не настроен: буду использовать только локальные правила. "
@@ -1375,8 +1486,16 @@ def main() -> int:
     else:
         provider_label = "Локальные правила (LLM недоступен)"
         model_text = "—"
+    input_hash = hashlib.sha256(args.input.read_bytes()).hexdigest()
     report = render_report(
-        args.input, text, blocks, findings, model_text, version, provider_label
+        args.input,
+        text,
+        blocks,
+        findings,
+        model_text,
+        version,
+        provider_label,
+        input_hash,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(report, encoding="utf-8")

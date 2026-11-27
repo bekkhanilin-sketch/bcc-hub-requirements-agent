@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отчёт о проверке требований: Уведомление о расходах по карте</title>
+<style>
+:root { --bg:#eef2f7; --card:#fff; --text:#1b2430; --muted:#637286;
+ --accent:#4f46e5; --blocker:#dc2626; --major:#d97706; --minor:#0891b2; }
+* { box-sizing:border-box; }
+body { margin:0; background:#eef2f7; color:var(--text);
+ font:15px/1.55 "Segoe UI",Arial,sans-serif; }
+.wrap { max-width:1180px; margin:0 auto; padding:22px 20px 60px; }
+header { border-left:5px solid var(--accent); padding:4px 0 4px 16px; margin-bottom:16px; }
+.kicker { color:var(--accent); font-size:13px; }
+h1 { margin:4px 0 6px; font-size:25px; }
+.meta { color:var(--muted); font-size:13px; }
+.verdict { background:#fff7f7; border:1px solid #fecdd3; border-left:4px solid var(--blocker);
+ border-radius:12px; padding:14px 18px; font-size:16px; font-weight:600; margin-bottom:14px; }
+.verdict small { display:block; font-weight:400; font-size:13px; color:var(--muted); margin-top:4px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+ gap:10px; margin-bottom:14px; }
+.stat { background:var(--card); border-radius:12px; padding:12px 16px;
+ box-shadow:0 4px 14px #1b24300d; border-top:3px solid var(--accent); }
+.stat b { display:block; font-size:26px; line-height:1.1; }
+.stat span { color:var(--muted); font-size:12.5px; }
+.stat.blocker { border-color:var(--blocker); } .stat.major { border-color:var(--major); }
+.stat.minor { border-color:var(--minor); }
+.topgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+@media (max-width:820px) { .topgrid { grid-template-columns:1fr; } }
+.panel { background:var(--card); border-radius:12px; padding:14px 18px;
+ box-shadow:0 4px 14px #1b24300d; }
+.panel h2 { margin:0 0 10px; font-size:16px; }
+.row { display:flex; gap:10px; padding:9px 0; border-top:1px solid #eef1f7; font-size:14px; }
+.row .num { flex:0 0 22px; height:22px; border-radius:50%; background:#fff1f2;
+ color:var(--blocker); font-size:12px; font-weight:700; text-align:center; line-height:22px; }
+.row p { margin:0; }
+.row .essence { color:var(--text); }
+.row .where { color:var(--muted); font-size:12px; margin-top:2px; }
+.fork { border-top:1px solid #eef1f7; padding:9px 0; }
+.fork p { margin:0; font-size:14px; }
+.fork .where { color:var(--muted); font-size:12px; margin-top:3px; }
+nav.jump { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:14px; }
+nav.jump a { background:var(--card); border:1px solid #dfe5ef; border-radius:8px;
+ padding:6px 10px; font-size:12.5px; text-decoration:none; color:#3730a3; }
+.toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+ background:var(--card); padding:10px 14px; border-radius:12px; margin-bottom:14px; }
+button { border:1px solid #d8dfea; background:#fff; color:var(--text);
+ padding:7px 13px; border-radius:8px; cursor:pointer; font:inherit; font-size:13px; }
+button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+input { flex:1; min-width:180px; padding:8px 11px; border:1px solid #d8dfea;
+ border-radius:8px; font:inherit; font-size:13px; }
+.card { background:var(--card); border-radius:12px; padding:18px 22px;
+ margin-bottom:14px; box-shadow:0 4px 14px #1b24300d; }
+.card h2 { margin:0 0 10px; padding-bottom:8px; border-bottom:2px solid #eef1f7; font-size:19px; }
+.card h3 { margin:18px 0 6px; color:#3730a3; font-size:15px; }
+.table-wrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:13px; }
+th,td { border:1px solid #e5eaf2; padding:6px 9px; text-align:left; vertical-align:top; }
+th { background:#f5f7fb; }
+code { background:#f1f3f9; padding:1px 4px; border-radius:4px; }
+.li { padding:4px 0 4px 14px; border-left:3px solid transparent; }
+.finding[data-sev="blocker"] { border-color:var(--blocker); background:#fef2f24d; }
+.finding[data-sev="major"] { border-color:var(--major); background:#fffbeb66; }
+.finding[data-sev="minor"] { border-color:var(--minor); background:#ecfeff66; }
+.up { position:fixed; right:18px; bottom:18px; background:var(--accent); color:#fff;
+ padding:8px 12px; border-radius:9px; text-decoration:none; font-size:13px; }
+@media print { body { background:#fff; } nav.jump,.toolbar,.up { display:none; }
+ .card { box-shadow:none; border:1px solid #ddd; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+<header>
+ <div class="kicker">Проверка требований по ISO/IEC/IEEE 29148</div>
+ <h1>Отчёт о проверке требований: Уведомление о расходах по карте</h1>
+ <div class="meta">Дата прогона: 2026-11-28 &nbsp;·&nbsp; Модель: session: OpenCode (текущий чат) &nbsp;·&nbsp; Входной файл: docs\requirements.md</div>
+</header>
+
+<div class="verdict">Итог проверки — в разделе 7
+ <small>Ниже — главное: что мешает запуску и что стоит уточнить у автора документа.</small>
+</div>
+
+<div class="stats">
+ <div class="stat"><b>14</b><span>Требований в документе</span></div>
+ <div class="stat blocker"><b>62</b><span>Замечаний всего</span></div>
+ <div class="stat blocker"><b>0</b><span>Критичных (blocker)</span></div>
+ <div class="stat major"><b>0</b><span>Важных (major)</span></div>
+ <div class="stat minor"><b>0</b><span>Мелких (minor)</span></div>
+</div>
+
+<div class="topgrid">
+ <div class="panel"><h2>Что мешает запуску</h2><div class="row"><span class="num">1</span><div><p class="essence">Непроверяемая формулировка: нет измеримого срока или метрики.</p><p class="where">L011 / Цели · F-01</p></div></div>
+<div class="row"><span class="num">2</span><div><p class="essence">Цель не задаёт измеримое событие и допустимую задержку: неизвестно, от какого момента отсчитывать «момент покупки» и как тест поймёт, что у…</p><p class="where">L011 / Цели · F-02</p></div></div>
+<div class="row"><span class="num">3</span><div><p class="essence">Не описано поведение при вводе значения за пределами диапазона или нецелого значения.</p><p class="where">L015 / Функциональные требования · F-03</p></div></div></div>
+ <div class="panel"><h2>Что стоит уточнить</h2><div class="fork"><p class="question">Какое из двух правил считать основным?</p><p class="where">Противоречия между правилами · частная · L017 / Функциональные требования, L018 / Функциональные требования, L…</p></div>
+<div class="fork"><p class="question">Должна ли смена порога давать второй push в том же месяце?</p><p class="where">Месячный лимит push и смена порога · частная · L018 / Функциональные требования</p></div>
+<div class="fork"><p class="question">Кто владеет финальным решением по спорным пунктам?</p><p class="where">Статус проверки документа · локальная · L023 / Тестирование требований, L028 / Ревью требований, L030 / Ревью…</p></div></div>
+</div>
+
+<nav class="jump"><a href="#s1">1. Паспорт</a>
+<a href="#s2">2. Нарезка</a>
+<a href="#s3">3. По требованиям</a>
+<a href="#s4">4. По набору</a>
+<a href="#s5">5. Логика и развилки</a>
+<a href="#s6">6. Сводка</a>
+<a href="#s7">7. Итог</a></nav>
+
+<div class="toolbar">
+ <button class="active" data-filter="all">Все замечания</button>
+ <button data-filter="blocker">Критичные</button>
+ <button data-filter="major">Важные</button>
+ <button data-filter="minor">Мелкие</button>
+ <input id="q" placeholder="Найти в отчёте">
+</div>
+
+<section class="card" id="s1"><h2>1. Паспорт прогона</h2><div class="li " data-sev="" style="padding-left:0px">Название документа: Уведомление о расходах по карте</div>
+<div class="li " data-sev="" style="padding-left:0px">Дата прогона: 2026-11-28</div>
+<div class="li " data-sev="" style="padding-left:0px">Провайдер: Активная сессия ассистента</div>
+<div class="li " data-sev="" style="padding-left:0px">Модель: session: OpenCode (текущий чат)</div>
+<div class="li " data-sev="" style="padding-left:0px">Версия агента: local-5aa59e31</div>
+<div class="li " data-sev="" style="padding-left:0px">Входной файл: docs\requirements.md</div>
+<div class="li " data-sev="" style="padding-left:0px">SHA-256 входного файла: <code>5c168e819e76e928a4021bac61fdfd0420cc123922349d2633306ff4465a5526</code></div></section>
+<section class="card" id="s2"><h2>2. Как агент нарезал требования</h2><div class="table-wrap"><table><thead><tr>
+<th>ID в отчёте</th>
+<th>ID в документе</th>
+<th>Раздел</th>
+<th>Краткая формулировка</th>
+</tr></thead><tbody>
+<tr>
+<td>L015</td>
+<td>Ф-1</td>
+<td>Функциональные требования</td>
+<td>* <strong>Ф-1.</strong> Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включи…</td>
+</tr>
+<tr>
+<td>L016</td>
+<td>Ф-2</td>
+<td>Функциональные требования</td>
+<td>* <strong>Ф-2.</strong> Месяц определяется по дате совершения покупки в Алматы. В расходы входят прове…</td>
+</tr>
+<tr>
+<td>L017</td>
+<td>Ф-3</td>
+<td>Функциональные требования</td>
+<td>* <strong>Ф-3.</strong> Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, …</td>
+</tr>
+<tr>
+<td>L018</td>
+<td>Ф-4</td>
+<td>Функциональные требования</td>
+<td>* <strong>Ф-4.</strong> При изменении порога накопленная сумма сохраняется. Если она ниже нового порог…</td>
+</tr>
+<tr>
+<td>L060</td>
+<td>—</td>
+<td>Логика работы метода</td>
+<td>1. Проверить пользовательскую сессию.</td>
+</tr>
+<tr>
+<td>L061</td>
+<td>—</td>
+<td>Логика работы метода</td>
+<td>2. Проверить принадлежность карты клиенту.</td>
+</tr>
+<tr>
+<td>L062</td>
+<td>—</td>
+<td>Логика работы метода</td>
+<td>3. Проверить сумму и переключатель.</td>
+</tr>
+<tr>
+<td>L063</td>
+<td>—</td>
+<td>Логика работы метода</td>
+<td>4. Заменить настройку и вернуть результат сохранения.</td>
+</tr>
+<tr>
+<td>L064</td>
+<td>—</td>
+<td>Логика работы метода</td>
+<td>5. При отклонении суммы вернуть прежнее состояние и результат ERROR.</td>
+</tr>
+<tr>
+<td>L065</td>
+<td>—</td>
+<td>Особые правила</td>
+<td>1. Целое число тенге, обе границы включены.</td>
+</tr>
+<tr>
+<td>L066</td>
+<td>—</td>
+<td>Особые правила</td>
+<td>2. Повторное сохранение заменяет действующую настройку.</td>
+</tr>
+<tr>
+<td>L067</td>
+<td>—</td>
+<td>Особые правила</td>
+<td>3. Изменение порога сохраняет накопленные расходы.</td>
+</tr>
+<tr>
+<td>L074</td>
+<td>—</td>
+<td>Request body</td>
+<td>* <strong>Content-Type:</strong> <code>application/json</code> .</td>
+</tr>
+<tr>
+<td>L075</td>
+<td>—</td>
+<td>Request body</td>
+<td>* Тело не используется.</td>
+</tr>
+</tbody></table></div></section>
+<section class="card" id="s3"><h2>3. Проверка каждого требования</h2><h3>L015 — Ф-1</h3>
+<p><strong>Раздел:</strong> Функциональные требования</p>
+<p><strong>Цитата (L015, строка 37):</strong> * <strong>Ф-1.</strong> Держатель активной карты KZT задаёт целый порог от 1 000 до 1 000 000 ₸ включительно. По умолчанию уведомление выключено.</p>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-03</strong> [R04, R12] <strong>blocker</strong>: Не описано поведение при вводе значения за пределами диапазона или нецелого значения.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Добавьте правило: система отклоняет ввод, сохраняет прежнее значение и показывает сообщение об ошибке.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-21</strong> [R02] <strong>major</strong>: Блок объединяет два независимых утверждения: настройку порога и состояние по умолчанию.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Разделите на два требования: правило задания порога и отдельное правило о выключенном по умолчанию уведомлении.</div>
+<h3>L016 — Ф-2</h3>
+<p><strong>Раздел:</strong> Функциональные требования</p>
+<p><strong>Цитата (L016, строка 38):</strong> * <strong>Ф-2.</strong> Месяц определяется по дате совершения покупки в Алматы. В расходы входят проведённые покупки. Возврат уменьшает расходы месяца исходной покупки. Переводы и снятие наличных исключаются.</p>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-04</strong> [R03, R11, R05] <strong>blocker</strong>: Не различаются дата покупки и дата проведения, не задан часовой пояс и граница месяца; покупка 31 января, проведённая 1 февраля, может быть отнесена к разным месяцам.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Укажите, что месяц определяется по времени Алматы на дату проведения, и опишите пограничный случай перехода месяца.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-22</strong> [R02] <strong>major</strong>: Блок содержит четыре независимых правила, нарушая атомарность.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Разделите на отдельные требования: определение месяца, учёт покупок, обработка возвратов, исключение переводов и снятия наличных.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-23</strong> [R12, R06] <strong>major</strong>: Не описано, как пересчитывать уже достигнутый порог и отправленный push при возврате в другом месяце.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Определите правила пересчёта счётчика и состояния уже отправленного уведомления при возврате.</div>
+<h3>L017 — Ф-3</h3>
+<p><strong>Раздел:</strong> Функциональные требования</p>
+<p><strong>Цитата (L017, строка 39):</strong> * <strong>Ф-3.</strong> Когда расходы переходят от суммы ниже порога к сумме, равной порогу или выше, клиент получает push. На карту приходится максимум один такой push за календарный месяц.</p>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-05</strong> [R06] <strong>blocker</strong>: Правило противоречит Ф-4, где после смены порога повторное достижение вызывает push независимо от истории.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Задайте приоритет: считать повторный push частью месячного лимита или выделить смену порога в отдельный триггер со своим лимитом.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-24</strong> [R05, R03] <strong>major</strong>: Не названо событие, после которого сравниваются расходы, и не описано повторное сравнение при том же достижении.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Привяжите проверку к событию проведённой покупки и опишите, когда сравнение выполняется повторно.</div>
+<h3>L018 — Ф-4</h3>
+<p><strong>Раздел:</strong> Функциональные требования</p>
+<p><strong>Цитата (L018, строка 40):</strong> * <strong>Ф-4.</strong> При изменении порога накопленная сумма сохраняется. Если она ниже нового порога, следующее достижение вызывает push независимо от истории предыдущей настройки.</p>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-06</strong> [R06, S02] <strong>blocker</strong>: Ф-3 ограничивает одним push в месяц, Ф-4 допускает повторный push независимо от истории.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Приведите оба правила к одному: опишите, когда повторный push допустим и как он согласуется с лимитом.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-07</strong> [R06] <strong>blocker</strong>: Правило допускает второй push в том же календарном месяце, что противоречит лимиту одного push в Ф-3.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Согласуйте Ф-3 и Ф-4: укажите, действует ли месячный лимит на повторное достижение после смены порога.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-08</strong> [S02] <strong>blocker</strong>: Ф-3 ограничивает отправку одним push на карту за календарный месяц, а Ф-4 допускает повторное достижение после смены порога. Правило приоритета не задано.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Установите приоритет месячного лимита или опишите смену порога как отдельный триггер со своим лимитом и добавьте пример.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-25</strong> [R03, R10] <strong>major</strong>: Термин «накопленная сумма» не определён: неясно, какие операции и в какой валюте в неё входят.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Дайте определение термина и укажите, что он равен расходам текущего месяца с учётом возвратов.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-26</strong> [R12] <strong>major</strong>: Не описан случай, когда сохранённая сумма уже равна или выше нового порога.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Опишите поведение при немедленном достижении нового порога: отправлять push, считать достижение уже наступившим или сбросить счётчик.</div>
+<h3>L060 — без ID в документе</h3>
+<p><strong>Раздел:</strong> Логика работы метода</p>
+<p><strong>Цитата (L060, строка 117):</strong> 1. Проверить пользовательскую сессию.</p>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-53</strong> [R04, R12] <strong>major</strong>: Не описано, что происходит при отсутствии или истечении сессии и какой результат ожидает вызывающий.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Добавьте ветку ошибки с кодом ответа и сообщением для неавторизованного запроса.</div>
+<h3>L061 — без ID в документе</h3>
+<p><strong>Раздел:</strong> Логика работы метода</p>
+<p><strong>Цитата (L061, строка 118):</strong> 2. Проверить принадлежность карты клиенту.</p>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-54</strong> [R04, R12] <strong>major</strong>: Не описано поведение при чужой или отсутствующей карте; в других разделах для этого случая указаны разные коды.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Зафиксируйте единый код ответа и сообщение для чужой и отсутствующей карты.</div>
+<h3>L062 — без ID в документе</h3>
+<p><strong>Раздел:</strong> Логика работы метода</p>
+<p><strong>Цитата (L062, строка 119):</strong> 3. Проверить сумму и переключатель.</p>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-55</strong> [R03, R11] <strong>major</strong>: Термины «сумма» и «переключатель» не определены: не указаны валюта, тип значения и допустимые границы.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Назовите проверяемые поля, их типы, единицы и границы, например amount в тенге и enabled со значениями 0/1.</div>
+<h3>L063 — без ID в документе</h3>
+<p><strong>Раздел:</strong> Логика работы метода</p>
+<p><strong>Цитата (L063, строка 120):</strong> 4. Заменить настройку и вернуть результат сохранения.</p>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-56</strong> [R03, R04] <strong>major</strong>: Понятие «настройка» не определено, не различаются первое сохранение и изменение, не описана схема результата.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Определите состав настройки, опишите оба сценария и структуру успешного ответа.</div>
+<h3>L064 — без ID в документе</h3>
+<p><strong>Раздел:</strong> Логика работы метода</p>
+<p><strong>Цитата (L064, строка 121):</strong> 5. При отклонении суммы вернуть прежнее состояние и результат ERROR.</p>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-12</strong> [R04, R06] <strong>blocker</strong>: В приведённых примерах ошибки есть только result и message, поэтому прежнее состояние нельзя вернуть; не задан код ответа.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Опишите схему ошибки с полями прежнего состояния и укажите соответствующий HTTP-статус.</div>
+<h3>L065 — без ID в документе</h3>
+<p><strong>Раздел:</strong> Особые правила</p>
+<p><strong>Цитата (L065, строка 124):</strong> 1. Целое число тенге, обе границы включены.</p>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-57</strong> [R10, R02] <strong>major</strong>: Правило не называет сами границы и дублирует Ф-1 без ссылки на него.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Укажите границы 1 000 и 1 000 000 ₸ и сослитесь на Ф-1 как на источник правила.</div>
+<h3>L066 — без ID в документе</h3>
+<p><strong>Раздел:</strong> Особые правила</p>
+<p><strong>Цитата (L066, строка 125):</strong> 2. Повторное сохранение заменяет действующую настройку.</p>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-58</strong> [R04, R12] <strong>major</strong>: Не описано первое сохранение и поведение при параллельных запросах.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Добавьте правила для первого сохранения, повторного и конкурентного изменения с указанием результата.</div>
+<h3>L067 — без ID в документе</h3>
+<p><strong>Раздел:</strong> Особые правила</p>
+<p><strong>Цитата (L067, строка 126):</strong> 3. Изменение порога сохраняет накопленные расходы.</p>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-59</strong> [R10, R06] <strong>major</strong>: Правило дублирует Ф-4 без ссылки и не определяет, что делать, если сохранённая сумма уже выше нового порога.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Сослитесь на Ф-4 и опишите случай немедленного достижения нового порога.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-60</strong> [S03, S04] <strong>major</strong>: Правило продублировано в «Особых правилах» без ссылки на Ф-4, из-за чего нельзя понять, какая редакция является основной.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Оставьте правило в одном месте и добавьте ссылку на него из остальных разделов.</div>
+<h3>L074 — без ID в документе</h3>
+<p><strong>Раздел:</strong> Request body</p>
+<p><strong>Цитата (L074, строка 147):</strong> * <strong>Content-Type:</strong> <code>application/json</code> .</p>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-61</strong> [S07] <strong>major</strong>: Заголовок Content-Type объявлен для запроса, у которого тело не используется.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Уберите Content-Type из описания GET или опишите метод с телом.</div>
+<h3>L075 — без ID в документе</h3>
+<p><strong>Раздел:</strong> Request body</p>
+<p><strong>Цитата (L075, строка 148):</strong> * Тело не используется.</p>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-62</strong> [S07, R12] <strong>major</strong>: При сохранении порога все параметры передаются в query, поэтому изменение состояния через GET остаётся неоднозначным.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Перенесите параметры записи в тело отдельного метода и опишите его контракт.</div></section>
+<section class="card" id="s4"><h2>4. Проверка всего набора требований</h2><div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-01</strong> [R03, R05] <strong>blocker</strong> (Цели, строка 23, цитата: «Дать клиенту возможность узнать о достижении личного бюджета в момент покупки.»): Непроверяемая формулировка: нет измеримого срока или метрики.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Укажите конкретный срок/условие и правило проверки, например &#x27;не позднее 1 минуты после события&#x27;.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-02</strong> [R05, R03] <strong>blocker</strong> (Цели, строка 23, цитата: «Дать клиенту возможность узнать о достижении личного бюджета в момент покупки.»): Цель не задаёт измеримое событие и допустимую задержку: неизвестно, от какого момента отсчитывать «момент покупки» и как тест поймёт, что уведомление доставлено.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Сформулируйте наблюдаемый результат: событие начала отсчёта, предельная задержка и способ проверки доставки уведомления.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-09</strong> [S06] <strong>blocker</strong> (Тестирование требований, строка 57, цитата: «заполняются тестировщиками»): Раздел тестирования остался бланком, поэтому нет сценариев для возврата в другом месяце, повторной доставки события и смены порога.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Добавьте критерии приёмки с начальным состоянием, операциями и ожидаемыми счётчиками и количеством push.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-10</strong> [S02, S06] <strong>blocker</strong> (Критерии приёмки, строка 64, цитата: «| Покупка 31 января в 23:58 на 4 000 ₸ | Провести 1 февраля в 00:03 по Алматы | Февральский счётчик вырос на 4 000 ₸ |»): Ф-2 относит покупку к месяцу её совершения, а критерий приёмки ожидает роста февральского счётчика для покупки 31 января, проведённой 1 февраля. Реализация по Ф-2 провалит этот тест.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Выберите определяющую дату и приведите формулировку Ф-2 и ожидаемый результат критерия к одному правилу.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-11</strong> [S07] <strong>blocker</strong> (Общие параметры, строка 109, цитата: «curl -G &quot;$BASE/alerts/saveLimit&quot; -H &quot;Authorization: Bearer $TOKEN&quot; --data &#x27;cardId=demo-42&amp;amount=50000&amp;enabled=1&#x27;»): Единственный описанный вызов — GET с параметрами записи, который меняет настройку. Для приложения нет способа прочитать текущий порог без изменения состояния, а логика метода начинается с проверки сессии и принадлежности карты.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Опишите отдельный вызов чтения с cardId и успешным ответом, а для изменения используйте метод с телом и явно зафиксируйте его статусы.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-13</strong> [S07, R11] <strong>blocker</strong> (Query-параметры, строка 143, цитата: «| <code>amount</code> | integer | 32 bit | Да | 1 000–1 000 000 | Порог в тенге | <code>limit_kzt</code> |»): Обязательный параметр amount в GET-запросе означает, что чтение настройки невозможно без её изменения; тип integer конфликтует со строковым полем ответа.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Разделите чтение и запись: для чтения используйте GET только с cardId, для сохранения — отдельный метод с телом и согласованным типом суммы.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-14</strong> [S07, R06] <strong>blocker</strong> (Ответ, строка 151, цитата: «Если результат 200 или 201 — успешный. Если результат 400, 401 и далее — неуспешный.»): Перечень кодов неполный и неопределённое «и далее» не позволяет построить тест; 201 не описан в методе, а бизнес-ошибка показана в ответе 200.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Перечислите конкретные статусы и назначьте каждый из них одному сценарию.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-15</strong> [R11, S07] <strong>blocker</strong> (Ответ, строка 156, цитата: «| <code>amount</code> | string | При успехе | Порог в тенге | <code>limit_kzt</code> |»): Порог возвращается строкой, тогда как в запросе объявлен integer; клиент не может использовать ответ без правила преобразования.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Приведите типы запроса и ответа к одному представлению или явно опишите преобразование.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-16</strong> [R05, S07] <strong>blocker</strong> (200. Successful — Created, строка 172, цитата: «{&quot;result&quot;:&quot;ERROR&quot;,&quot;message&quot;:&quot;Проверьте сумму&quot;}»): Ошибка бизнес-логики возвращается в теле успешного ответа 200.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Возвращайте ошибку с кодом 400/422 и отдельным форматом сообщения.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-17</strong> [S07] <strong>blocker</strong> (200. Successful — Created, строка 174, цитата: «<strong>401.</strong> Ответ в случае, если запрос выполнен без необходимой авторизации. <strong>403.</strong> Ответ в случае, если на указанный ресурс доступ запрещен. <strong>500.</strong> Ответ в …»): Раздел назван «200. Successful — Created», но описывает только ошибки 401, 403 и 500; успешный ответ 200 не описан, а 201 не используется методом.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Опишите успешный ответ 200 в его собственном разделе и разнесите коды ошибок по отдельным разделам.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-18</strong> [R06, S07] <strong>blocker</strong> (403. Unsuccessful — Forbidden, строка 189, цитата: «Для чужой карты возвращается 404, как и для отсутствующей карты. <strong>404</strong>»): Раздел 403 описывает возврат 404 для чужой карты.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Разделите случаи: свой/чужой/несуществующий карты и укажите корректные коды 403 и 404.</div>
+<div class="li finding" data-sev="blocker" style="padding-left:0px"><strong>F-19</strong> [S07] <strong>blocker</strong> (403. Unsuccessful — Forbidden, строка 189, цитата: «Для чужой карты возвращается 404, как и для отсутствующей карты. <strong>404</strong>»): Раздел «403. Unsuccessful — Forbidden» предписывает возвращать 404, противореча общему правилу 403 для запрета доступа.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Выделите случаи чужой и отсутствующей карты в отдельный раздел 404 и явно определите, какой сценарий остаётся для 403.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-20</strong> [R04, R12] <strong>major</strong> (Дизайн процесса UI, строка 29, цитата: «При ошибке ввода сообщение появляется под полем.»): Не перечислены условия ошибки ввода и границы допустимого значения, поэтому сообщение нельзя воспроизвести тестом.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Укажите конкретные ошибки (вне диапазона, нецелое значение) и текст сообщения для каждой из них.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-27</strong> [R13] <strong>major</strong> (Sequence Diagram, строка 43, цитата: «Процессинг → сервис расходов: проведена покупка. Сервис расходов → настройки: получить порог карты. Сервис расходов → push: передать последние четыре цифры кар…»): Передача последних четырёх цифр карты без требований к защите.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Обоснуйте необходимость, опишите маскирование/шифрование и запрет логирования.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-28</strong> [R11, R12] <strong>major</strong> (Sequence Diagram, строка 43, цитата: «передать последние четыре цифры карты и сумму при достижении порога»): Не указаны формат и валюта суммы, а также правила защиты последних четырёх цифр карты.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Зафиксируйте тип суммы, валюту и запрет логирования персональных данных.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-29</strong> [R12] <strong>major</strong> (Sequence Diagram, строка 43, цитата: «Сервис расходов → настройки: получить порог карты.»): Не описано поведение при недоступности сервиса настроек или отсутствии сохранённого порога.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Добавьте правила для недоступности сервиса и для первого открытия экрана без сохранённой настройки.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-30</strong> [R05] <strong>major</strong> (Нефункциональные требования, строка 46, цитата: «Сервис передаёт push на отправку в течение минуты после получения события.»): Срок относится к передаче на отправку, а не к доставке push.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Разделите SLA на отправку и доставку, укажите метрику и проверку.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-31</strong> [S01] <strong>major</strong> (Нефункциональные требования, строка 46, цитата: «Сервис передаёт push на отправку в течение минуты после получения события.»): Цель обещает уведомление в момент покупки, но норматив времени отсчитывается от получения события; при отложенном проведении задержка для клиента не ограничена.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Согласуйте событие начала отсчёта, точку завершения и ожидаемое поведение при отложенном проведении.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-32</strong> [R11] <strong>major</strong> (Требования к данным, строка 49, цитата: «Хранить идентификатор карты, месяц, идентификатор операции, сумму покупки в тиынах, признак отправки и порог в тенге.»): Сумма хранится в тиынах, порог — в тенге; правило сравнения не описано.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Укажите единое представление и правило округления/сравнения.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-33</strong> [R11, R04] <strong>major</strong> (Требования к данным, строка 49, цитата: «сумму покупки в тиынах, признак отправки и порог в тенге.»): В хранилище сосуществуют тиыны и тенге без правила преобразования; признак отправки не привязан к идентификатору события, поэтому повторная доставка может привести к второму push.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Зафиксируйте единое представление суммы или правило преобразования, и добавьте идентификатор события как ключ идемпотентности.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-34</strong> [S08] <strong>major</strong> (Тестирование требований, строка 57, цитата: «заполняются тестировщиками»): Раздел тестирования требований не заполнен.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Опишите методику тестирования требований и ответственных.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-35</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 68, цитата: «Документ (версия/дата) в источнике не заполнен. Пункты чек-листа приведены как в шаблоне, отметки не проставлены.»): Чек-лист ревью оставлен незаполненным бланком.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Проставьте отметки Да/Нет и добавьте примечания со ссылками на разделы документа.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-36</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 68, цитата: «Пункты чек-листа приведены как в шаблоне, отметки не проставлены.»): По документу нельзя понять, кто и когда принял решение и стала ли формулировка частью согласованной спецификации.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Заполните отметки, дату, автора и статус согласования либо вынесите спорные пункты в отдельный список уточнений.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-37</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 72, цитата: «| Техническое требование зафиксировано и покрывает бизнес-требование | Да / Нет | Да / Нет | |»): Строка ревью заполнена частично: нет подписи, даты и итогового статуса, последняя колонка пуста.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Укажите ответственного, дату проверки и итоговую отметку, определив назначение каждой колонки.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-38</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 73, цитата: «| Функциональная спецификация имеет структурированное описание (по стандарту, шаблону) | Да / Нет | Да / Нет | |»): Отметка не проставлена, отсутствуют автор и дата решения.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Заполните результат проверки и реквизиты согласования.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-39</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 74, цитата: «| Sequence-диаграммы, предусмотрены взаимодействия систем, компонентов и решений | Да / Нет / Не требуется | Да / Нет / Не требуется | |»): Для диаграмм последовательности не указано, принята ли схема взаимодействий и кем.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Проставьте итоговую отметку, дату и ответственного.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-40</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 75, цитата: «| Требование покрывает спецификацию UX/UI дизайна | Да / Нет / Не требуется | Да / Нет / Не требуется | |»): Покрытие UX/UI-спецификации не подтверждено отметкой и реквизитами согласования.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Заполните проверку и укажите, какая редакция экрана является основой для требований.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-41</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 76, цитата: «| Реализация задачи/проекта предусматривает схему отката решений | Да / Нет / Не требуется | Да / Нет / Не требуется | При невозможности отката — варианты скры…»): Схема отката не отмечена, нет ответственного и даты решения; комментарий не заменяет согласованное решение.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Проставьте итоговую отметку и укажите, кто и когда согласовал схему отката или скрытия функционала.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-42</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 77, цитата: «| Требование может быть протестировано | Да / Нет | Да / Нет | |»): Проверяемость требования не подтверждена отметкой, автор и дата не указаны.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Заполните результат проверки и реквизиты согласования.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-43</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 78, цитата: «| Требование предусматривает модель данных или поток, содержит описание | Да / Нет / Не требуется | Да / Нет / Не требуется | |»): Нет отметки о наличии модели данных или потока и реквизитов проверки.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Проставьте отметку и заполните ответственного, дату и итоговый статус.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-44</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 79, цитата: «| Требование не имеет противоречий или явных показателей операционных рисков | Да / Нет | Да / Нет | |»): Проверка на противоречия не заполнена, поэтому нельзя понять, кто подтвердил отсутствие рисков.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Заполните отметку и реквизиты проверки; выявленные расхождения перенесите в список уточнений.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-45</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 80, цитата: «| Требование содержит архитектуру и согласовано с архитекторами | Да / Нет / Не требуется | Да / Нет / Не требуется | Для архитектуры — чек-лист |»): Согласование с архитекторами не подтверждено: отметка и реквизиты отсутствуют.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Укажите результат согласования, ответственного архитектора и дату.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-46</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 81, цитата: «| Все изменения, влияющие на иные продукты/системы в требовании, согласованы с ответственными лицами | Да / Нет / Не требуется | Да / Нет / Не требуется | |»): Нет подтверждения согласования с владельцами зависимых систем.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Заполните отметку, перечислите согласующих и дату решения.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-47</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 82, цитата: «| Структура требований не несёт изменений и рисков информационной безопасности | Да / Нет | Да / Нет | По информационной безопасности — чек-лист |»): Оценка информационной безопасности не заполнена,комментарий не заменяет согласованную отметку.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Проставьте результат проверки и укажите ответственного по информационной безопасности.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-48</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 83, цитата: «| В требовании присутствует схема полного бизнес-процесса и часть реализуемой доработки | Да / Нет | Да / Нет | |»): Наличие схемы бизнес-процесса не подтверждено отметкой и реквизитами проверки.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Заполните проверку и укажите, какая схема считается согласованной.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-49</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 84, цитата: «| Требование носит интеграционный характер и имеет четкую постановку реализации интеграционного взаимодействия | Да / Нет / Не требуется | Да / Нет / Не требуе…»): Интеграционный характер требования не подтверждён отметкой, нет ответственного и даты проверки.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Заполните проверку и укажите, кто согласовал взаимодействие между сервисами.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-50</strong> [S05, S08] <strong>major</strong> (Ревью требований, строка 85, цитата: «| Поддерживается версионность документа / зафиксирована | Да / Нет | Да / Нет | |»): Версионность документа не зафиксирована, поэтому нельзя определить, какая редакция правил одобрена.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Укажите версию, дату и лицо, зафиксировавшее редакцию.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-51</strong> [S08] <strong>major</strong> (Блок согласующих, строка 89, цитата: «| Подразделение | ФИО ответственного | Подпись |»): Блок согласующих остаётся пустым бланком.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Укажите подразделения, ответственных и подписи.</div>
+<div class="li finding" data-sev="major" style="padding-left:0px"><strong>F-52</strong> [S05, S08] <strong>major</strong> (Блок согласующих, строка 89, цитата: «| Подразделение | ФИО ответственного | Подпись |»): Блок согласующих содержит только заголовок таблицы: подразделения, ответственные и подписи отсутствуют.</div>
+<div class="li " data-sev="" style="padding-left:28px"><strong>Правка:</strong> Заполните список согласующих, их подразделения, даты и итоговые решения.</div></section>
+<section class="card" id="s5"><h2>5. Логика документа и развилки</h2><p><strong>Общая цель:</strong> Дать клиенту возможность узнать о достижении личного бюджета в момент покупки.</p>
+<p><strong>Как цель раскрывается:</strong> Ф-1, Ф-2, Ф-3, Ф-4, L060, L061, L062, L063, L064, L065, L066, L067, ….</p>
+<p>Развилки ниже — не готовые правки, а места, где документ допускает два согласованных прочтения. Выбор остаётся за читателем.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Развилка</th>
+<th>Уровень</th>
+<th>Где</th>
+<th>Почему</th>
+</tr></thead><tbody>
+<tr>
+<td>Проверяемость и сроки</td>
+<td>локальная</td>
+<td>L011 / Цели, L016 / Функциональные требования, L085 / 200. Successful — Created…</td>
+<td>Формулировка содержит оценку или срок без измеримого условия, поэтому тест не может определить момент наступления события.</td>
+</tr>
+<tr>
+<td>Остальные формулировки</td>
+<td>локальная</td>
+<td>L015 / Функциональные требования, L023 / Тестирование требований, L013 / Дизайн…</td>
+<td>Замечание относится к одному месту документа и не меняет общую логику.</td>
+</tr>
+<tr>
+<td>Противоречия между правилами</td>
+<td>частная</td>
+<td>L017 / Функциональные требования, L018 / Функциональные требования, L026 / Крит…</td>
+<td>Одно событие описано в двух местах с разными условиями; в документе нет правила, какое из них имеет приоритет.</td>
+</tr>
+<tr>
+<td>Месячный лимит push и смена порога</td>
+<td>частная</td>
+<td>L018 / Функциональные требования</td>
+<td>Ф-3 задаёт максимум один push на календарный месяц, а Ф-4 описывает повторное достижение после смены порога. Правило приоритета н…</td>
+</tr>
+<tr>
+<td>API-контракт</td>
+<td>локальная</td>
+<td>L054 / Общие параметры, L072 / Query-параметры, L079 / Ответ, L086 / 200. Succe…</td>
+<td>Контракт использует механизм не по назначению: GET меняет состояние, а код 200 несёт сообщение об ошибке.</td>
+</tr>
+<tr>
+<td>Единицы и персональные данные</td>
+<td>локальная</td>
+<td>L019 / Sequence Diagram, L021 / Требования к данным</td>
+<td>В документе сосуществуют две единицы измерения или передаются данные клиента без правила преобразования и защиты.</td>
+</tr>
+<tr>
+<td>Статус проверки документа</td>
+<td>локальная</td>
+<td>L023 / Тестирование требований, L028 / Ревью требований, L030 / Ревью требовани…</td>
+<td>Блоки заполнены шаблоном, поэтому по документу нельзя понять, кто и когда принял решение и стало ли оно частью спецификации.</td>
+</tr>
+</tbody></table></div>
+<h3>Проверяемость и сроки</h3>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Уровень:</strong> локальная</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Где:</strong> L011 / Цели, L016 / Функциональные требования, L085 / 200. Successful — Created, L017 / Функциональные требования, L018 / Функциональные требования, L020 / Нефункциональные требования, L062 / Логика работы метода, L063 / Логика работы метода</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Почему возникает:</strong> Формулировка содержит оценку или срок без измеримого условия, поэтому тест не может определить момент наступления события.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Варианты компромисса:</strong></div>
+<div class="li " data-sev="" style="padding-left:28px">Задать конкретный срок и событие, с которого он отсчитывается.</div>
+<div class="li " data-sev="" style="padding-left:28px">Описать наблюдаемый результат вместо намерения или оценки.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Вопрос для уточнения:</strong> По какому признаку тест поймёт, что событие наступило?</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Связанные находки:</strong> F-01, F-02, F-04, F-16, F-24, F-25, F-30, F-55, F-56</div>
+<h3>Остальные формулировки</h3>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Уровень:</strong> локальная</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Где:</strong> L015 / Функциональные требования, L023 / Тестирование требований, L013 / Дизайн процесса UI, L016 / Функциональные требования, L018 / Функциональные требования, L019 / Sequence Diagram, L020 / Нефункциональные требования, L060 / Логика работы метода, L061 / Логика работы метода, L065 / Особые правила, L066 / Особые правила, L067 / Особые правила</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Почему возникает:</strong> Замечание относится к одному месту документа и не меняет общую логику.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Варианты компромисса:</strong></div>
+<div class="li " data-sev="" style="padding-left:28px">Уточнить формулировку на месте.</div>
+<div class="li " data-sev="" style="padding-left:28px">Оставить как есть, если изменение не влияет на реализацию.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Вопрос для уточнения:</strong> Влияет ли это замечание на тест или на поведение системы?</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Связанные находки:</strong> F-03, F-09, F-20, F-21, F-22, F-26, F-29, F-31, F-53, F-54, F-57, F-58, F-60</div>
+<h3>Противоречия между правилами</h3>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Уровень:</strong> частная</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Где:</strong> L017 / Функциональные требования, L018 / Функциональные требования, L026 / Критерии приёмки, L064 / Логика работы метода, L076 / Ответ, L089 / 403. Unsuccessful — Forbidden, L016 / Функциональные требования, L067 / Особые правила</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Почему возникает:</strong> Одно событие описано в двух местах с разными условиями; в документе нет правила, какое из них имеет приоритет.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Варианты компромисса:</strong></div>
+<div class="li " data-sev="" style="padding-left:28px">Зафиксировать приоритет одного правила и явно назвать другое исключением.</div>
+<div class="li " data-sev="" style="padding-left:28px">Разделить случаи так, чтобы условия не пересекались.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Вопрос для уточнения:</strong> Какое из двух правил считать основным?</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Связанные находки:</strong> F-05, F-07, F-10, F-12, F-14, F-18, F-23, F-59</div>
+<h3>Месячный лимит push и смена порога</h3>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Уровень:</strong> частная</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Где:</strong> L018 / Функциональные требования</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Почему возникает:</strong> Ф-3 задаёт максимум один push на календарный месяц, а Ф-4 описывает повторное достижение после смены порога. Правило приоритета не задано, поэтому оба утверждения не всегда выполнимы одновременно.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Варианты компромисса:</strong></div>
+<div class="li " data-sev="" style="padding-left:28px">Считать push после смены порога частью месячного лимита — тогда меняется только Ф-4.</div>
+<div class="li " data-sev="" style="padding-left:28px">Выделить смену порога в отдельный триггер со своим лимитом — тогда уточняется Ф-3, экран остаётся прежним.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Вопрос для уточнения:</strong> Должна ли смена порога давать второй push в том же месяце?</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Связанные находки:</strong> F-06, F-08</div>
+<h3>API-контракт</h3>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Уровень:</strong> локальная</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Где:</strong> L054 / Общие параметры, L072 / Query-параметры, L079 / Ответ, L086 / 200. Successful — Created, L089 / 403. Unsuccessful — Forbidden, L074 / Request body, L075 / Request body</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Почему возникает:</strong> Контракт использует механизм не по назначению: GET меняет состояние, а код 200 несёт сообщение об ошибке.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Варианты компромисса:</strong></div>
+<div class="li " data-sev="" style="padding-left:28px">Разделить успех и ошибку по статусам ответа, оставив формат тела прежним.</div>
+<div class="li " data-sev="" style="padding-left:28px">Оставить текущие статусы, но явно зафиксировать формат ответа и запрет на изменение состояния.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Вопрос для уточнения:</strong> Должен ли вызывающий различать эти случаи по коду ответа?</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Связанные находки:</strong> F-11, F-13, F-15, F-17, F-19, F-61, F-62</div>
+<h3>Единицы и персональные данные</h3>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Уровень:</strong> локальная</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Где:</strong> L019 / Sequence Diagram, L021 / Требования к данным</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Почему возникает:</strong> В документе сосуществуют две единицы измерения или передаются данные клиента без правила преобразования и защиты.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Варианты компромисса:</strong></div>
+<div class="li " data-sev="" style="padding-left:28px">Выбрать одну единицу и описать преобразование на границе сервисов.</div>
+<div class="li " data-sev="" style="padding-left:28px">Оставить обе единицы, но явно указать назначение данных и запрет логирования.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Вопрос для уточнения:</strong> Кто является потребителем этих данных и зачем они нужны?</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Связанные находки:</strong> F-27, F-28, F-32, F-33</div>
+<h3>Статус проверки документа</h3>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Уровень:</strong> локальная</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Где:</strong> L023 / Тестирование требований, L028 / Ревью требований, L030 / Ревью требований, L031 / Ревью требований, L032 / Ревью требований, L033 / Ревью требований, L034 / Ревью требований, L035 / Ревью требований, L036 / Ревью требований, L037 / Ревью требований, L038 / Ревью требований, L039 / Ревью требований, L040 / Ревью требований, L041 / Ревью требований, L042 / Ревью требований, L043 / Ревью требований, L044 / Блок согласующих</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Почему возникает:</strong> Блоки заполнены шаблоном, поэтому по документу нельзя понять, кто и когда принял решение и стало ли оно частью спецификации.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Варианты компромисса:</strong></div>
+<div class="li " data-sev="" style="padding-left:28px">Заполнить бланк отметками и оставить открытыми только спорные пункты.</div>
+<div class="li " data-sev="" style="padding-left:28px">Убрать незаполненные блоки и перенести вопросы в отдельный список уточнений.</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Вопрос для уточнения:</strong> Кто владеет финальным решением по спорным пунктам?</div>
+<div class="li " data-sev="" style="padding-left:0px"><strong>Связанные находки:</strong> F-34, F-35, F-36, F-37, F-38, F-39, F-40, F-41, F-42, F-43, F-44, F-45, F-46, F-47, F-48, F-49, F-50, F-51, F-52</div></section>
+<section class="card" id="s6"><h2>6. Сводка</h2><div class="li " data-sev="" style="padding-left:0px">Число требований: 14</div>
+<div class="li " data-sev="" style="padding-left:0px">Число нарушений: 62 (blocker — 19, major — 43, minor — 0)</div>
+<p>Критичные дефекты:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Место</th>
+<th>Критерии</th>
+<th>Суть</th>
+</tr></thead><tbody>
+<tr>
+<td>F-01</td>
+<td>L011 / Цели</td>
+<td>R03, R05</td>
+<td>Непроверяемая формулировка: нет измеримого срока или метрики.</td>
+</tr>
+<tr>
+<td>F-02</td>
+<td>L011 / Цели</td>
+<td>R05, R03</td>
+<td>Цель не задаёт измеримое событие и допустимую задержку: неизвестно, от какого момента отсчитывать «момент покупки» и как тест поймёт, что у…</td>
+</tr>
+<tr>
+<td>F-03</td>
+<td>L015 / Функциональные требования</td>
+<td>R04, R12</td>
+<td>Не описано поведение при вводе значения за пределами диапазона или нецелого значения.</td>
+</tr>
+<tr>
+<td>F-04</td>
+<td>L016 / Функциональные требования</td>
+<td>R03, R11, R05</td>
+<td>Не различаются дата покупки и дата проведения, не задан часовой пояс и граница месяца; покупка 31 января, проведённая 1 февраля, может быть…</td>
+</tr>
+<tr>
+<td>F-05</td>
+<td>L017 / Функциональные требования</td>
+<td>R06</td>
+<td>Правило противоречит Ф-4, где после смены порога повторное достижение вызывает push независимо от истории.</td>
+</tr>
+<tr>
+<td>F-06</td>
+<td>L018 / Функциональные требования</td>
+<td>R06, S02</td>
+<td>Ф-3 ограничивает одним push в месяц, Ф-4 допускает повторный push независимо от истории.</td>
+</tr>
+<tr>
+<td>F-07</td>
+<td>L018 / Функциональные требования</td>
+<td>R06</td>
+<td>Правило допускает второй push в том же календарном месяце, что противоречит лимиту одного push в Ф-3.</td>
+</tr>
+<tr>
+<td>F-08</td>
+<td>L018 / Функциональные требования</td>
+<td>S02</td>
+<td>Ф-3 ограничивает отправку одним push на карту за календарный месяц, а Ф-4 допускает повторное достижение после смены порога. Правило приори…</td>
+</tr>
+<tr>
+<td>F-09</td>
+<td>L023 / Тестирование требований</td>
+<td>S06</td>
+<td>Раздел тестирования остался бланком, поэтому нет сценариев для возврата в другом месяце, повторной доставки события и смены порога.</td>
+</tr>
+<tr>
+<td>F-10</td>
+<td>L026 / Критерии приёмки</td>
+<td>S02, S06</td>
+<td>Ф-2 относит покупку к месяцу её совершения, а критерий приёмки ожидает роста февральского счётчика для покупки 31 января, проведённой 1 фев…</td>
+</tr>
+<tr>
+<td>F-11</td>
+<td>L054 / Общие параметры</td>
+<td>S07</td>
+<td>Единственный описанный вызов — GET с параметрами записи, который меняет настройку. Для приложения нет способа прочитать текущий порог без и…</td>
+</tr>
+<tr>
+<td>F-12</td>
+<td>L064 / Логика работы метода</td>
+<td>R04, R06</td>
+<td>В приведённых примерах ошибки есть только result и message, поэтому прежнее состояние нельзя вернуть; не задан код ответа.</td>
+</tr>
+<tr>
+<td>F-13</td>
+<td>L072 / Query-параметры</td>
+<td>S07, R11</td>
+<td>Обязательный параметр amount в GET-запросе означает, что чтение настройки невозможно без её изменения; тип integer конфликтует со строковым…</td>
+</tr>
+<tr>
+<td>F-14</td>
+<td>L076 / Ответ</td>
+<td>S07, R06</td>
+<td>Перечень кодов неполный и неопределённое «и далее» не позволяет построить тест; 201 не описан в методе, а бизнес-ошибка показана в ответе 2…</td>
+</tr>
+<tr>
+<td>F-15</td>
+<td>L079 / Ответ</td>
+<td>R11, S07</td>
+<td>Порог возвращается строкой, тогда как в запросе объявлен integer; клиент не может использовать ответ без правила преобразования.</td>
+</tr>
+<tr>
+<td>F-16</td>
+<td>L085 / 200. Successful — Created</td>
+<td>R05, S07</td>
+<td>Ошибка бизнес-логики возвращается в теле успешного ответа 200.</td>
+</tr>
+<tr>
+<td>F-17</td>
+<td>L086 / 200. Successful — Created</td>
+<td>S07</td>
+<td>Раздел назван «200. Successful — Created», но описывает только ошибки 401, 403 и 500; успешный ответ 200 не описан, а 201 не используется м…</td>
+</tr>
+<tr>
+<td>F-18</td>
+<td>L089 / 403. Unsuccessful — Forbidden</td>
+<td>R06, S07</td>
+<td>Раздел 403 описывает возврат 404 для чужой карты.</td>
+</tr>
+<tr>
+<td>F-19</td>
+<td>L089 / 403. Unsuccessful — Forbidden</td>
+<td>S07</td>
+<td>Раздел «403. Unsuccessful — Forbidden» предписывает возвращать 404, противореча общему правилу 403 для запрета доступа.</td>
+</tr>
+</tbody></table></div></section>
+<section class="card" id="s7"><h2>7. Итог</h2><p><strong>Разработку и тестирование начинать нельзя:</strong> в документе есть критичные дефекты, делающие формулировки неоднозначными или непроверяемыми.</p>
+<p><strong>Что можно начинать уже сейчас:</strong> уточнять детали по формулировкам без блокирующих замечаний — L060 (Логика работы метода), L061 (Логика работы метода), L062 (Логика работы метода), L063 (Логика работы метода), L065 (Особые правила), L066 (Особые правила) и др.; реализацию — после снятия всех блокирующих дефектов.</p>
+<p>Что можно уточнить в первую очередь:</p>
+<div class="li " data-sev="" style="padding-left:0px">Укажите конкретный срок/условие и правило проверки, например &#x27;не позднее 1 минуты после события&#x27;.</div>
+<div class="li " data-sev="" style="padding-left:0px">Сформулируйте наблюдаемый результат: событие начала отсчёта, предельная задержка и способ проверки доставки уведомления.</div>
+<div class="li " data-sev="" style="padding-left:0px">Добавьте правило: система отклоняет ввод, сохраняет прежнее значение и показывает сообщение об ошибке.</div>
+<div class="li " data-sev="" style="padding-left:0px">Укажите, что месяц определяется по времени Алматы на дату проведения, и опишите пограничный случай перехода месяца.</div>
+<div class="li " data-sev="" style="padding-left:0px">Задайте приоритет: считать повторный push частью месячного лимита или выделить смену порога в отдельный триггер со своим лимитом.</div>
+<p>Отчёт сформирован агентом автоматически. Методика проверки описана в <code>review-checklist.md</code>.</p></section>
+</div>
+<a class="up" href="#top">↑ Наверх</a>
+<script>
+let current='all';
+const query=document.getElementById('q');
+function apply() {
+ const q=query.value.toLowerCase().trim();
+ document.querySelectorAll('.finding').forEach(el => {
+  const ok=(current==='all'||el.dataset.sev===current)&&el.textContent.toLowerCase().includes(q);
+  el.style.display=ok?'':'none';
+ });
+}
+document.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click', () => {
+ current=btn.dataset.filter;
+ document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b===btn));
+ apply();
+}));
+query.addEventListener('input', apply);
+</script>
+</body>
+</html>
