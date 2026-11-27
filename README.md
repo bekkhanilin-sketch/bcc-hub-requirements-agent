@@ -14,6 +14,8 @@
 
 Открой `dashboard.html` в браузере — сверху итог и цифры, ниже главные дефекты, вопросы для уточнения, фильтры и поиск. [Открыть дашборд](dashboard.html) · [Открыть отчёт](report.md).
 
+Онлайн-дашборд: <https://bekkhanilin-sketch.github.io/bcc-hub-requirements-agent/dashboard.html>.
+
 **Результат на примере:** 14 требований · 62 находки (19 blocker, 43 major). Итог: разработку и тестирование начинать нельзя.
 
 Поддерживаются `.md`, `.txt`, `.pdf`. Проверка по ISO/IEC/IEEE 29148 и IEEE 830: [методика](review-checklist.md), [примеры](examples/).
