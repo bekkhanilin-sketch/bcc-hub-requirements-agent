@@ -169,7 +169,7 @@ def main() -> None:
     violations = re.search(r"Число нарушений:\s*(\d+)", md)
     counts: dict[str, str] = {}
     for severity in ("blocker", "major", "minor"):
-        found = re.search(rf"{severity}\s*-\s*(\d+)", md)
+        found = re.search(rf"{severity}\s*[-–—]\s*(\d+)", md)
         counts[severity] = found.group(1) if found else "0"
 
     meta_parts = []
